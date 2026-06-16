@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Capital Joven</title>
+  <link rel="icon" type="image/png" href="img/Logo-Navegador.png">
+
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- ============================================================
+     TOAST (notificación flotante)
+============================================================ -->
+<div class="toast" id="toast"></div>
+
+<!-- ============================================================
+     MODAL: LOGIN
+============================================================ -->
+<div class="modal-overlay hidden" id="modal-login">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modal-login')">✕</button>
+    <div class="modal-title">Iniciar sesión</div>
+    <div class="modal-sub">Bienvenido de nuevo a Capital Joven</div>
+    <div class="fg" id="fg-login-email">
+      <label>Correo electrónico</label>
+      <input type="email" id="login-email" placeholder="tu@correo.com">
+      <div class="err-msg">Ingresa un correo válido</div>
+    </div>
+    <div class="fg" id="fg-login-pass">
+      <label>Contraseña</label>
+      <input type="password" id="login-pass" placeholder="••••••••">
+      <div class="err-msg">Ingresa tu contraseña</div>
+    </div>
+    <div id="login-error" style="color:var(--rojo);font-size:13px;margin-bottom:10px;display:none"></div>
+    <button class="btn btn-primary btn-full" onclick="doLogin()">Entrar</button>
+    <p style="text-align:center;margin-top:14px;font-size:13px;color:var(--gris-texto)">
+      ¿No tienes cuenta?
+      <button class="link-btn" onclick="closeModal('modal-login');openModal('modal-registro')">Regístrate aquí</button>
+    </p>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL: REGISTRO
+============================================================ -->
+<div class="modal-overlay hidden" id="modal-registro">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modal-registro')">✕</button>
+    <div class="modal-title">Crear cuenta</div>
+    <div class="modal-sub">Llena todos los campos para registrarte</div>
+
+    <div class="fg">
+      <label>Foto de perfil <span style="color:#aaa;font-weight:400">(opcional)</span></label>
+      <div style="display:flex;align-items:center;gap:12px">
+        <div id="reg-avatar-preview"
+             style="width:56px;height:56px;border-radius:50%;background:var(--azul-light);
+                    display:flex;align-items:center;justify-content:center;font-size:26px;
+                    border:2px solid #ddd;overflow:hidden;flex-shrink:0">🧑</div>
+        <input type="file" id="reg-foto" accept="image/*" onchange="previewFoto(this)" style="font-size:12px">
+      </div>
+    </div>
+
+    <div class="fg" id="fg-reg-nombre">
+      <label>Nombre(s)</label>
+      <input type="text" id="reg-nombre" placeholder="Tu nombre">
+      <div class="err-msg">Campo obligatorio</div>
+    </div>
+    <div class="fg" id="fg-reg-apellidos">
+      <label>Apellidos</label>
+      <input type="text" id="reg-apellidos" placeholder="Apellido Paterno Materno">
+      <div class="err-msg">Campo obligatorio</div>
+    </div>
+    <div class="fg" id="fg-reg-nacimiento">
+      <label>Fecha de nacimiento</label>
+      <input type="date" id="reg-nacimiento">
+      <div class="err-msg">Campo obligatorio</div>
+    </div>
+    <div class="fg" id="fg-reg-uni">
+      <label>Universidad / Institución</label>
+      <input type="text" id="reg-uni" placeholder="ESCOM - IPN">
+      <div class="err-msg">Campo obligatorio</div>
+    </div>
+    <div class="fg" id="fg-reg-correo">
+      <label>Correo electrónico</label>
+      <input type="email" id="reg-correo" placeholder="tu@correo.com">
+      <div class="err-msg" id="err-reg-correo">Ingresa un correo válido (con @ y .)</div>
+    </div>
+    <div class="fg" id="fg-reg-tel">
+      <label>Teléfono celular (10 dígitos)</label>
+      <input type="tel" id="reg-tel" placeholder="5512345678" maxlength="10"
+             oninput="this.value=this.value.replace(/\D/g,'')">
+      <div class="err-msg">El teléfono debe tener exactamente 10 dígitos</div>
+    </div>
+    <div class="fg" id="fg-reg-pass">
+      <label>Contraseña</label>
+      <input type="password" id="reg-pass" placeholder="Mínimo 6 caracteres">
+      <div class="err-msg">Mínimo 6 caracteres</div>
+    </div>
+    <div class="fg" id="fg-reg-pass2">
+      <label>Confirmar contraseña</label>
+      <input type="password" id="reg-pass2" placeholder="Repite tu contraseña">
+      <div class="err-msg" id="err-reg-pass2">Las contraseñas no coinciden</div>
+    </div>
+
+    <div id="reg-error" style="color:var(--rojo);font-size:13px;margin-bottom:10px;display:none"></div>
+    <button class="btn btn-primary btn-full" onclick="doRegistro()">Crear cuenta</button>
+    <p style="text-align:center;margin-top:14px;font-size:13px;color:var(--gris-texto)">
+      ¿Ya tienes cuenta?
+      <button class="link-btn" onclick="closeModal('modal-registro');openModal('modal-login')">Inicia sesión</button>
+    </p>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL: NUEVA TRANSACCIÓN
+============================================================ -->
+<div class="modal-overlay hidden" id="modal-trans">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modal-trans')">✕</button>
+    <div class="modal-title" id="modal-trans-title">Nueva Transacción</div>
+    <div class="fg" id="fg-t-tipo">
+      <label>Tipo</label>
+      <select id="t-tipo" onchange="toggleCatSelect()">
+        <option value="">— Selecciona —</option>
+        <option value="ingreso">Ingreso</option>
+        <option value="gasto">Gasto</option>
+      </select>
+      <div class="err-msg">Selecciona el tipo</div>
+    </div>
+    <div class="fg hidden" id="fg-t-cat">
+      <label>Categoría</label>
+      <select id="t-cat"></select>
+    </div>
+    <div class="fg" id="fg-t-monto">
+      <label>Monto ($)</label>
+      <input type="number" id="t-monto" placeholder="0.00" min="0.01" step="0.01">
+      <div class="err-msg">Ingresa un monto válido mayor a 0</div>
+    </div>
+    <div class="fg" id="fg-t-fecha">
+      <label>Fecha</label>
+      <input type="date" id="t-fecha">
+      <div class="err-msg">Selecciona una fecha</div>
+    </div>
+    <div class="fg" id="fg-t-desc">
+      <label>Descripción</label>
+      <input type="text" id="t-desc" placeholder="Ej. Beca mensual">
+      <div class="err-msg">Escribe una descripción</div>
+    </div>
+    <div class="row-btns">
+      <button class="btn btn-primary"   onclick="guardarTransaccion()">Guardar</button>
+      <button class="btn btn-secondary" onclick="closeModal('modal-trans')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL: NUEVA META
+============================================================ -->
+<div class="modal-overlay hidden" id="modal-meta">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modal-meta')">✕</button>
+    <div class="modal-title" id="modal-meta-title">Nueva Meta</div>
+    <div class="fg">
+      <label>Ícono / Emoji</label>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px" id="emoji-picker">
+        <span style="cursor:pointer;font-size:24px" onclick="selectEmoji(this)" title="💻">💻</span>
+        <span style="cursor:pointer;font-size:24px" onclick="selectEmoji(this)" title="🏖">🏖</span>
+        <span style="cursor:pointer;font-size:24px" onclick="selectEmoji(this)" title="🚗">🚗</span>
+        <span style="cursor:pointer;font-size:24px" onclick="selectEmoji(this)" title="🏠">🏠</span>
+        <span style="cursor:pointer;font-size:24px" onclick="selectEmoji(this)" title="🎓">🎓</span>
+        <span style="cursor:pointer;font-size:24px" onclick="selectEmoji(this)" title="📱">📱</span>
+        <span style="cursor:pointer;font-size:24px" onclick="selectEmoji(this)" title="🎮">🎮</span>
+        <span style="cursor:pointer;font-size:24px" onclick="selectEmoji(this)" title="✈️">✈️</span>
+        <span style="cursor:pointer;font-size:24px" onclick="selectEmoji(this)" title="🚲">🚲</span>
+        <span style="cursor:pointer;font-size:24px" onclick="selectEmoji(this)" title="🐾">🐾</span>
+      </div>
+      <input type="text" id="m-emoji" placeholder="O escribe un emoji…" value="💰" style="width:80px">
+    </div>
+    <div class="fg" id="fg-m-nombre">
+      <label>Nombre de la meta</label>
+      <input type="text" id="m-nombre" placeholder="Ej. Laptop nueva">
+      <div class="err-msg">Campo obligatorio</div>
+    </div>
+    <div class="fg" id="fg-m-total">
+      <label>Monto total ($)</label>
+      <input type="number" id="m-total" placeholder="0.00" min="1" step="0.01">
+      <div class="err-msg">Ingresa un monto mayor a 0</div>
+    </div>
+    <input type="hidden" id="m-id">
+    <div class="row-btns">
+      <button class="btn btn-primary"   onclick="guardarMeta()">Guardar</button>
+      <button class="btn btn-secondary" onclick="closeModal('modal-meta')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL: RESERVAR DINERO
+============================================================ -->
+<div class="modal-overlay hidden" id="modal-reservar">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modal-reservar')">✕</button>
+    <div class="modal-title">Reservar dinero</div>
+    <div class="modal-sub" id="reservar-meta-label">Meta: —</div>
+    <p style="font-size:13px;color:var(--gris-texto);margin-bottom:14px">
+      El monto se descontará de tu saldo disponible y quedará registrado en
+      Transacciones como <strong style="color:var(--amarillo)">Reservado</strong>.
+    </p>
+    <div class="fg" id="fg-r-monto">
+      <label>Monto a reservar ($)</label>
+      <input type="number" id="r-monto" placeholder="0.00" min="1" step="0.01">
+      <div class="err-msg">Ingresa un monto válido</div>
+    </div>
+    <input type="hidden" id="r-meta-id">
+    <div class="row-btns">
+      <button class="btn btn-yellow"    onclick="doReservar()">Reservar</button>
+      <button class="btn btn-secondary" onclick="closeModal('modal-reservar')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL: NUEVA CATEGORÍA
+============================================================ -->
+<div class="modal-overlay hidden" id="modal-cat">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modal-cat')">✕</button>
+    <div class="modal-title" id="modal-cat-title">Nueva Categoría</div>
+    <div class="fg">
+      <label>Ícono / Emoji</label>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+        <span style="cursor:pointer;font-size:22px" onclick="selectEmojiCat(this)">🍔</span>
+        <span style="cursor:pointer;font-size:22px" onclick="selectEmojiCat(this)">🚌</span>
+        <span style="cursor:pointer;font-size:22px" onclick="selectEmojiCat(this)">🎬</span>
+        <span style="cursor:pointer;font-size:22px" onclick="selectEmojiCat(this)">🐾</span>
+        <span style="cursor:pointer;font-size:22px" onclick="selectEmojiCat(this)">📚</span>
+        <span style="cursor:pointer;font-size:22px" onclick="selectEmojiCat(this)">💊</span>
+        <span style="cursor:pointer;font-size:22px" onclick="selectEmojiCat(this)">👕</span>
+        <span style="cursor:pointer;font-size:22px" onclick="selectEmojiCat(this)">🏋</span>
+        <span style="cursor:pointer;font-size:22px" onclick="selectEmojiCat(this)">💡</span>
+        <span style="cursor:pointer;font-size:22px" onclick="selectEmojiCat(this)">🎁</span>
+      </div>
+      <input type="text" id="cat-emoji" placeholder="O escribe un emoji…" value="📦" style="width:80px">
+    </div>
+    <div class="fg" id="fg-cat-nombre">
+      <label>Nombre</label>
+      <input type="text" id="cat-nombre" placeholder="Ej. Comida">
+      <div class="err-msg">Campo obligatorio</div>
+    </div>
+    <div class="fg">
+      <label>Descripción <span style="color:#aaa;font-weight:400">(opcional)</span></label>
+      <textarea id="cat-desc" rows="2" placeholder="Breve descripción…"></textarea>
+    </div>
+    <input type="hidden" id="cat-id">
+    <div class="row-btns">
+      <button class="btn btn-primary"   onclick="guardarCategoria()">Guardar</button>
+      <button class="btn btn-secondary" onclick="closeModal('modal-cat')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL: CONFIGURACIÓN
+============================================================ -->
+<div class="modal-overlay hidden" id="modal-config">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modal-config')">✕</button>
+    <div class="modal-title">Configuración de perfil</div>
+
+    <div class="avatar-edit-row">
+      <div class="avatar-big" id="cfg-avatar-preview">U</div>
+      <div>
+        <p style="font-size:13px;font-weight:600;margin-bottom:6px" id="cfg-nombre-display">—</p>
+        <input type="file" id="cfg-foto" accept="image/*" onchange="previewCfgFoto(this)" style="font-size:12px">
+      </div>
+    </div>
+
+    <div class="fg" id="fg-cfg-nombre">
+      <label>Nombre(s)</label>
+      <input type="text" id="cfg-nombre" placeholder="Nombre">
+      <div class="err-msg">Campo obligatorio</div>
+    </div>
+    <div class="fg" id="fg-cfg-apellidos">
+      <label>Apellidos</label>
+      <input type="text" id="cfg-apellidos" placeholder="Apellidos">
+      <div class="err-msg">Campo obligatorio</div>
+    </div>
+    <div class="fg" id="fg-cfg-correo">
+      <label>Correo electrónico</label>
+      <input type="email" id="cfg-correo" placeholder="correo@ejemplo.com">
+      <div class="err-msg">Correo inválido</div>
+    </div>
+
+    <hr style="margin:16px 0;border-color:#eee">
+    <p style="font-size:13px;font-weight:700;margin-bottom:12px;color:#444">
+      Cambiar contraseña
+      <span style="font-weight:400;color:#aaa">(dejar en blanco si no cambias)</span>
+    </p>
+    <div class="fg" id="fg-cfg-pass-actual">
+      <label>Contraseña actual</label>
+      <input type="password" id="cfg-pass-actual" placeholder="••••••">
+      <div class="err-msg" id="err-cfg-pass-actual">Contraseña incorrecta</div>
+    </div>
+    <div class="fg" id="fg-cfg-pass-nueva">
+      <label>Nueva contraseña</label>
+      <input type="password" id="cfg-pass-nueva" placeholder="Mínimo 6 caracteres">
+      <div class="err-msg">Mínimo 6 caracteres</div>
+    </div>
+    <div class="fg" id="fg-cfg-pass-confirmar">
+      <label>Confirmar nueva contraseña</label>
+      <input type="password" id="cfg-pass-confirmar" placeholder="Repite la nueva contraseña">
+      <div class="err-msg">Las contraseñas no coinciden</div>
+    </div>
+
+    <div class="row-btns">
+      <button class="btn btn-primary"   onclick="guardarConfig()">Guardar cambios</button>
+      <button class="btn btn-secondary" onclick="closeModal('modal-config')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     LANDING PAGE
+============================================================ -->
+<div id="page-landing">
+  <header class="navbar">
+    <div class="navbar-brand">
+      <div class="brand-logo">
+        <img src="img/logo.png" alt="Capital Joven logo" class="brand-logo">
+      </div>
+      <span class="brand-name">Capital <strong>Joven</strong></span>
+    </div>
+    <nav class="navbar-links">
+      <a class="nav-link active" onclick="showLandingSection('welcome')">Home</a>
+      <a class="nav-link"        onclick="showLandingSection('about')">About Us</a>
+    </nav>
+  </header>
+
+  <!-- WELCOME -->
+  <main id="landing-welcome">
+    <div class="welcome-main">
+      <div class="welcome-text">
+        <p class="welcome-sub">Bienvenido a</p>
+        <h1 class="welcome-title">Capital<br><span class="brand-blue">Joven</span></h1>
+        <p style="color:var(--gris-texto);margin-bottom:24px;font-size:15px;line-height:1.7">
+          Controla tus finanzas, alcanza tus metas de ahorro y recibe consejos inteligentes.
+          Todo en un solo lugar, diseñado para estudiantes.
+        </p>
+        <div class="welcome-btns">
+          <button class="btn btn-primary"   onclick="openModal('modal-login')">Iniciar sesión</button>
+          <button class="btn btn-secondary" onclick="openModal('modal-registro')">Registrarte</button>
+        </div>
+      </div>
+      
+      <section class="welcome-image">
+      <img src="img/logo.png" alt="Alcancía Capital Joven" class="hero-img">
+    </section>
+      
+    </div>
+  </main>
+
+  <!-- ABOUT -->
+  <main id="landing-about" class="hidden" style="padding:50px 60px;max-width:900px;margin:0 auto">
+    <h1 style="font-size:32px;font-weight:700;color:var(--azul);margin-bottom:8px">About Us</h1>
+    <p style="color:var(--gris-texto);margin-bottom:30px">Conoce a los desarrolladores detrás de Capital Joven</p>
+    <div class="about-cards">
+      <div class="about-card">
+        <img src="img/CV_DSB.jpeg" alt="Daniel Solis Bustos" class="dev-foto"> 
+        <div class="dev-nombre">Daniel Solís Bustos</div>
+        <div class="dev-esc">ESCOM — IPN</div>
+        <div class="dev-desc">Estudiante de Ingeniería en Sistemas Computacionales.</div>
+      </div>
+      <div class="about-card">
+        <img src="img/CV_Diego.jpeg" alt="Diego Silva Vázquez" class="dev-foto">
+        <div class="dev-nombre">Diego Silva Vázquez</div>
+        <div class="dev-esc">ESCOM — IPN</div>
+        <div class="dev-desc">Estudiante de Ingeniería en Sistemas Computacionales.</div>
+      </div>
+    </div>
+    <div class="about-proyecto">
+      <h2>El Proyecto</h2>
+      <p><strong>Capital Joven</strong> es una plataforma web de gestión financiera personal diseñada
+         especialmente para estudiantes universitarios.</p>
+      <p>Desarrollado como proyecto final de la materia
+         <em>Tecnologías para el Desarrollo de Aplicaciones Web</em>,
+         impartida por la Profesora Sandra Luz Morales Guitrón en la
+         Escuela Superior de Cómputo del IPN. Plan ISC 2020.</p>
+      <button class="btn btn-primary" onclick="showLandingSection('welcome')" style="margin-top:12px">
+        ← Volver al inicio
+      </button>
+    </div>
+  </main>
+</div>
+
+<!-- ============================================================
+     APP PAGE
+============================================================ -->
+<div id="page-app">
+  <div class="page-app-inner">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo-img" style="width:28px;height:28px;font-size:12px">CJ</div>
+        <div class="sidebar-brand-text"><span>Capital</span><strong> Joven</strong></div>
+        <span class="sidebar-pct" id="sb-pct">—%</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a class="sidebar-link active" onclick="showView('home')"><span>🏠</span> Home</a>
+        <a class="sidebar-link"        onclick="showView('transacciones')"><span>↔</span> Transacciones</a>
+        <a class="sidebar-link"        onclick="showView('categorias')"><span>🗂</span> Categoría</a>
+        <a class="sidebar-link"        onclick="showView('metas')"><span>🎯</span> Metas</a>
+        <a class="sidebar-link"        onclick="showView('analisis')"><span>📊</span> Análisis</a>
+        <a class="sidebar-link"        onclick="showView('about-app')"><span>ℹ</span> About Us</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-user" onclick="abrirConfig()">
+          <div class="sidebar-avatar" id="sb-avatar">U</div>
+          <span class="sidebar-username" id="sb-username">Usuario</span>
+        </div>
+        <button onclick="doLogout()"
+          style="margin-top:10px;background:none;border:none;color:#aaa;font-size:12px;cursor:pointer;width:100%;text-align:left;padding:4px 0">
+          ⬅ Cerrar sesión
+        </button>
+      </div>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <div class="app-content">
+      <header class="topbar">
+        <h2 class="page-title" id="topbar-title">HOME</h2>
+        <div class="topbar-right">
+          <div class="topbar-avatar" id="topbar-avatar" onclick="abrirConfig()">U</div>
+        </div>
+      </header>
+
+      <!-- ---- VIEW: HOME ---- -->
+      <div class="view active" id="view-home">
+        <div class="home-grid">
+
+          <div class="card">
+            <div class="card-title">Mi Resumen Financiero</div>
+            <div class="resumen-body">
+              <div style="text-align:center">
+                <div style="font-size:42px;line-height:1" id="home-cara">😐</div>
+                <div style="font-size:12px;color:var(--gris-texto);margin-top:4px" id="home-cara-msg">Cargando…</div>
+              </div>
+              <div class="resumen-datos">
+                <p><strong>Saldo disponible:</strong> <span class="monto-pos" id="home-saldo">$0</span></p>
+                <p><strong>Total ingresos:</strong>   <span id="home-ingresos">$0</span></p>
+                <p><strong>Total gastos:</strong>     <span class="monto-neg" id="home-gastos">$0</span></p>
+                <p><strong>Reservado:</strong>        <span class="monto-res" id="home-reservado">$0</span></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Gastos por Categoría</div>
+            <div class="dona-wrap" id="home-dona-wrap">
+              <div style="text-align:center;color:var(--gris-texto);font-size:13px">Sin gastos registrados</div>
+            </div>
+          </div>
+
+          <div class="card card-span2">
+            <div class="card-title">⭐ Favoritos</div>
+            <div class="favoritos-list" id="home-favoritos">
+              <div class="empty-state">
+                <div class="icon">🎯</div>
+                <p>Agrega una meta y márcala como favorita para verla aquí</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ---- VIEW: TRANSACCIONES ---- -->
+      <div class="view" id="view-transacciones">
+        <div class="filtros-bar">
+          <select id="filtro-mes" onchange="renderTransacciones()">
+            <option value="">Todos los meses</option>
+            <option>Enero</option><option>Febrero</option><option>Marzo</option>
+            <option>Abril</option><option>Mayo</option><option>Junio</option>
+            <option>Julio</option><option>Agosto</option><option>Septiembre</option>
+            <option>Octubre</option><option>Noviembre</option><option>Diciembre</option>
+          </select>
+          <input type="text" id="filtro-buscar" placeholder="Buscar…"
+                 oninput="renderTransacciones()"
+                 style="padding:7px 11px;border:1.5px solid #ddd;border-radius:7px;font-size:13px">
+        </div>
+        <div class="card">
+          <div id="tabla-trans-wrap"></div>
+        </div>
+        <button class="btn-float" onclick="abrirModalTrans()">+</button>
+      </div>
+
+      <!-- ---- VIEW: CATEGORÍAS ---- -->
+      <div class="view" id="view-categorias">
+        <div class="cat-grid" id="cat-grid"></div>
+        <div class="form-section">
+          <div class="form-title">Gestión de Categorías</div>
+          <p style="font-size:13px;color:var(--gris-texto)">
+            Usa el botón <strong>+</strong> para agregar una categoría.
+            Puedes editarlas o borrarlas desde cada tarjeta.
+          </p>
+        </div>
+        <button class="btn-float" onclick="abrirModalCat()">+</button>
+      </div>
+
+      <!-- ---- VIEW: METAS ---- -->
+      <div class="view" id="view-metas">
+        <div class="motivacion-panel">
+          Cada moneda que guardas hoy es un paso más cerca del objetivo que te propusiste ayer…
+        </div>
+        <div class="metas-grid-view">
+          <div class="metas-lista" id="metas-lista"></div>
+          <div class="metas-resumen">
+            <div class="big-num" id="metas-total-res">$0</div>
+            <div class="big-label">Total reservado para metas</div>
+            <div style="margin-top:12px;font-size:12px;color:var(--gris-texto)" id="metas-n">0 metas activas</div>
+          </div>
+        </div>
+        <button class="btn-float" onclick="abrirModalMeta()">+</button>
+      </div>
+
+      <!-- ---- VIEW: ANÁLISIS + CONSEJOS ---- -->
+      <div class="view" id="view-analisis">
+        <div class="analisis-grid">
+          <div class="card">
+            <div class="card-title">📊 Análisis de gastos</div>
+            <div class="bar-chart-wrap" id="analisis-bars">
+              <div class="empty-state"><div class="icon">📊</div><p>Sin datos suficientes</p></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Estado de salud financiera</div>
+            <div class="cara-wrap">
+              <div class="cara-emoji" id="analisis-cara">😐</div>
+              <div class="cara-msg"   id="analisis-cara-msg">Sin datos</div>
+              <div style="margin-top:10px;font-size:12px;color:var(--gris-texto);text-align:center"
+                   id="analisis-pct-msg"></div>
+            </div>
+          </div>
+          <div class="card ia-card">
+            <div class="ia-header"><span class="ia-icon">✦</span><span class="ia-title">Análisis con IA</span></div>
+            <div class="ia-text" id="analisis-ia-text">Registra transacciones para obtener un análisis personalizado.</div>
+          </div>
+          <div class="card">
+            <div class="card-title">📎 Links de ayuda</div>
+            <div class="links-list">
+              <a class="yt-item" href="https://www.youtube.com/results?search_query=habitos+financieros+jovenes" target="_blank">
+                <div class="yt-dot">▶</div>5 hábitos que te hacen pobre en tus 20's</a>
+              <a class="yt-item" href="https://www.youtube.com/results?search_query=como+ahorrar+dinero+estudiante" target="_blank">
+                <div class="yt-dot">▶</div>Cómo ahorrar siendo estudiante universitario</a>
+              <a class="yt-item" href="https://www.youtube.com/results?search_query=presupuesto+personal+metodo+50+30+20" target="_blank">
+                <div class="yt-dot">▶</div>El método del presupuesto 50/30/20</a>
+              <a class="yt-item" href="https://www.youtube.com/results?search_query=inversiones+para+jovenes+principiantes" target="_blank">
+                <div class="yt-dot">▶</div>Primeras inversiones para jóvenes</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---- VIEW: ABOUT ---- -->
+      <div class="view" id="view-about-app" style="max-width:860px">
+        <div class="about-cards">
+          <div class="about-card">
+            <img src="img/CV_DSB.jpeg" alt="Daniel Solis Bustos" class="dev-foto"> 
+            <div class="dev-nombre">Daniel Solís Bustos</div>
+            <div class="dev-esc">ESCOM — IPN</div>
+            <div class="dev-desc">Estudiante de Ingeniería en Sistemas Computacionales. Grupo 4CV1.</div>
+          </div>
+          <div class="about-card">
+            <img src="img/CV_Diego.jpeg" alt="Diego Silva Vázquez" class="dev-foto"> 
+            <div class="dev-nombre">Diego Silva Vázquez</div>
+            <div class="dev-esc">ESCOM — IPN</div>
+            <div class="dev-desc">Estudiante de Ingeniería en Sistemas Computacionales.</div>
+          </div>
+        </div>
+        <div class="about-proyecto">
+          <h2>El Proyecto</h2>
+          <p><strong>Capital Joven</strong> es una plataforma web de gestión financiera personal
+             diseñada especialmente para estudiantes universitarios.</p>
+          <p>Desarrollado como proyecto final de la materia
+             <em>Tecnologías para el Desarrollo de Aplicaciones Web</em>,
+             impartida por la Profesora Sandra Luz Morales Guitrón en la
+             Escuela Superior de Cómputo del IPN. Plan ISC 2020.</p>
+        </div>
+      </div>
+
+    </div><!-- /app-content -->
+  </div><!-- /page-app-inner -->
+</div><!-- /page-app -->
+
+<!-- ============================================================
+     SCRIPTS (orden importante: db → utils → auth → módulos → app)
+============================================================ -->
+<script src="js/db.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/transacciones.js"></script>
+<script src="js/categorias.js"></script>
+<script src="js/metas.js"></script>
+<script src="js/analisis.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>
